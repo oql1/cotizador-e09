@@ -1,17 +1,16 @@
 defmodule Cotizador.Contador do
-  @moduledoc "Contador de práctica con una actualización perdida."
+  @moduledoc "Contador cuyos incrementos se serializan en un proceso propietario."
+
   def nuevo do
-    tabla = :ets.new(__MODULE__, [:set, :public])
-    :ets.insert(tabla, {:total, 0})
-    tabla
+    {:ok, contador} = Agent.start_link(fn -> 0 end)
+    contador
   end
 
-  def total(tabla), do: :ets.lookup_element(tabla, :total, 2)
+  def total(contador), do: Agent.get(contador, & &1)
 
-  def incrementar(tabla, despues_de_leer \\ fn -> :ok end) do
-    actual = total(tabla)
+  def incrementar(contador, despues_de_leer \\ fn -> :ok end) do
+    total(contador)
     despues_de_leer.()
-    :ets.insert(tabla, {:total, actual + 1})
-    :ok
+    Agent.update(contador, &(&1 + 1))
   end
 end
