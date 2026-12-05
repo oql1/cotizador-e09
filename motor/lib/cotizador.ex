@@ -8,6 +8,13 @@ defmodule Cotizador do
   end
 
   def resumen(embarques, reglas) do
+    embarques
+    |> Enum.map(fn embarque -> {embarque, cotizar(embarque, reglas)} end)
+    |> resumir_cotizaciones(reglas)
+  end
+
+  @doc false
+  def resumir_cotizaciones(cotizaciones, reglas) do
     inicial = %{
       cotizados: 0,
       rechazados: [],
@@ -16,9 +23,7 @@ defmodule Cotizador do
     }
 
     resultado =
-      embarques
-      |> Enum.map(fn embarque -> {embarque, cotizar(embarque, reglas)} end)
-      |> Enum.reduce(inicial, fn
+      Enum.reduce(cotizaciones, inicial, fn
         {embarque, {:ok, cotizacion}}, acumulador ->
           %{
             acumulador
